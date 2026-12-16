@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Rechtschreib-Run</title>
+<meta name="claude:search" content="Ein Jump-’n’-Run im Stil klassischer Plattformer mit fünf Leveln. Man läuft und springt, haut von unten gegen Fragezeichen-Blöcke und löst deutsche Rechtschreibaufgaben, die von Level zu Level schwerer werden. Mit Leben, Punkten, Gegnern und Zielflagge.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f1ea;--fg:#222;--card:#fff;--btn:#e8e2d2;--acc:#d62828}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1d1c1a;--fg:#eee;--card:#2b2a27;--btn:#3a3935;--acc:#ff5d5d}}
+:root[data-theme="dark"]{--bg:#1d1c1a;--fg:#eee;--card:#2b2a27;--btn:#3a3935;--acc:#ff5d5d}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#wrap{position:relative;width:min(100vw,800px)}
+canvas{width:100%;display:block;border-radius:10px;background:#7ec8ff}
+#hud{font-weight:700;display:flex;gap:14px;font-size:15px;flex-wrap:wrap;justify-content:center}
+#ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);border-radius:10px;padding:10px}
+#box{background:var(--card);color:var(--fg);border-radius:14px;padding:18px 20px;max-width:460px;width:100%;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+#box h2{margin:0 0 8px;font-size:18px}
+#sent{font-size:20px;margin:10px 0 14px;line-height:1.4}
+.opts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.opts button,#box .go{font-size:18px;font-weight:700;padding:10px 20px;border:0;border-radius:10px;background:var(--btn);color:var(--fg);cursor:pointer}
+.opts button:hover,#box .go:hover{background:var(--acc);color:#fff}
+#fb{margin-top:12px;min-height:22px;font-weight:600}
+#touch{display:none;gap:10px;width:min(100vw,800px);justify-content:space-between;padding:0 6px;box-sizing:border-box}
+#touch div{flex:1;text-align:center;font-size:26px;padding:14px 0;border-radius:12px;background:var(--btn);touch-action:none}
+@media (pointer:coarse){#touch{display:flex}}
+small{opacity:.7}
+</style>
+</head>
+<body>
+<div id="hud"><span>🏁 Level <b id="ll">1</b>/5</span><span>❤️ <b id="lv">3</b></span><span>⭐ <b id="sc">0</b></span><span>🪙 <b id="co">0</b></span></div>
+<div id="wrap">
+<canvas id="c" width="800" height="450"></canvas>
+<div id="ov"><div id="box"></div></div>
+</div>
+<div id="touch"><div id="bl">◀</div><div id="br">▶</div><div id="bj">⤒ Sprung</div></div>
+<small>Pfeiltasten / A D bewegen · Leertaste springt · Von unten gegen ?-Blöcke hauen · Tasten 1 bis 3 wählen Antworten</small>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=800,H=450;
+const $=id=>document.getElementById(id);
+// Level: Name, Thema, Farben, Fragen [Satz, Optionen, richtiger Index, Erklärung]
+const LV=[
+{n:"Sonnige Wiese",t:"Einfache Wörter",sk:['#6ec1ff','#d5efff'],gr:'#3fae3f',dr:'#8b5a2b',q:[
+["Ich hoffe, ___ du bald kommst.",["das","dass"],1,"Nach „hoffen“ folgt ein Nebensatz mit „dass“."],
+["Er wohnt ___ drei Jahren hier.",["seid","seit"],1,"„seit“ steht bei Zeitangaben."],
+["Ihr ___ heute sehr früh.",["seid","seit"],0,"„Ihr seid“ gehört zu „sein“."],
+["Wir sehen uns ___.",["wieder","wider"],0,"„wieder“ bedeutet „noch einmal“."],
+["Der Hund ___ den Ball.",["fängt","fengt"],0,"fangen wird zu fängt, mit ä wegen des Wortstamms."],
+["Im Meer schwimmt ein großer ___.",["Wal","Wahl"],0,"Der Wal ist ein Tier, die Wahl ist eine Entscheidung."]]},
+{n:"Dunkler Wald",t:"Groß- und Kleinschreibung, ß",sk:['#4f9a62','#c9efc9'],gr:'#2f7d3a',dr:'#5a3b1e',q:[
+["Das ___ ist sehr lecker.",["Essen","essen"],0,"Nach dem Artikel wird das Verb zum Nomen."],
+["Wir wollen morgen ___ gehen.",["schwimmen","Schwimmen"],0,"Nach „wollen“ steht ein normales Verb, klein."],
+["Das Wasser ist ___.",["heiß","heiss"],0,"Nach langem Vokal oder Doppellaut steht ß."],
+["Er ___ den ganzen Kuchen.",["aß","ass"],0,"„aß“ hat einen langen Vokal, daher ß."],
+["Sie hat viel ___ erlebt.",["Gutes","gutes"],0,"Nach „viel“ oder „etwas“ wird das Adjektiv zum Nomen."],
+["Am ___ gehen wir ins Kino.",["Abend","abend"],0,"Nach „am“ wird die Tageszeit großgeschrieben."]]},
+{n:"Kristallhöhle",t:"Dehnung und Doppelkonsonanten",sk:['#2b2540','#52446e'],gr:'#6b6b8a',dr:'#3a3550',q:[
+["Ich bin ___ müde.",["sehr","ser","seer"],0,"„sehr“ schreibt man mit Dehnungs-h."],
+["Wir ___ im Garten.",["sitzen","sizen","sitsen"],0,"Nach kurzem Vokal folgt tz."],
+["Das Mädchen ___ schnell.",["rennt","rent","renth"],0,"Nach kurzem Vokal steht der Doppelkonsonant: rennen."],
+["Er hat ein neues ___ gekauft.",["Fahrrad","Farrad","Fahrad"],0,"Von „fahren“, also mit h."],
+["Das Buch ___ auf dem Tisch.",["liegt","ligt","lieght"],0,"„liegen“ hat langes i, geschrieben ie."],
+["Die Blume ___ gut.",["riecht","rikt","riect"],0,"„riechen“ mit ie und ch."]]},
+{n:"Spukburg",t:"Fremdwörter und Zusammenschreibung",sk:['#7a3b3b','#e0a37a'],gr:'#7a6a5a',dr:'#4a3a32',q:[
+["Sie möchte gern ___.",["Auto fahren","autofahren","Autofahren"],0,"„Auto fahren“ schreibt man getrennt."],
+["Der ___ löst den Fall.",["Kommissar","Komissar","Kommisar"],0,"Kommissar schreibt man mit zwei m und zwei s."],
+["Die ___ ist sehr groß.",["Bibliothek","Bibliotek","Biblyothek"],0,"Von griechisch „theke“, also mit th."],
+["Das ist das Haus, ___ wir wohnen.",["indem","in dem","in den"],1,"Gemeint ist „in welchem“, also getrennt: in dem."],
+["Er spielt gern ___.",["Fußball","Fusball","Fussball"],0,"Fuß hat langes u, daher ß."],
+["Das ___ der Schüler war gut.",["Verhalten","Ferhalten","Verhalden"],0,"Die Vorsilbe heißt „ver-“."]]},
+{n:"Wolkenschloss",t:"Schwierige Fälle",sk:['#1e3c72','#a8d8ff'],gr:'#9fb4d6',dr:'#5b6f96',q:[
+["Ich vermute, ___ er sich verspätet.",["das","dass","daß"],1,"Nebensatz-Einleiter: „dass“. Ersatzprobe mit „dieses“ klappt nicht."],
+["Er tat es ___ Willen.",["wieder","wider","widder"],1,"„wider“ bedeutet „gegen“: wider Willen."],
+["Das ___ Ergebnis überraschte alle.",["endgültige","entgültige","endgültiche"],0,"Von „Ende“, also mit d: endgültig."],
+["Das Gerät muss ___ werden.",["repariert","reparirt","reperiert"],0,"Fremdwort: repariert mit ie."],
+["Das Auto, ___ er gestern kaufte, ist rot.",["das","dass","daß"],0,"Hier ist „das“ ein Relativpronomen, man kann „welches“ einsetzen."],
+["Das war ein ___ Fehler.",["fataler","fatahler","fadaler"],0,"Fremdwort aus dem Lateinischen: fatal."]]}
+];
+let lvl=0,TH,ground,solids,blocks,enemies,p,keys={},paused,lives,score,coins,cp,LW,flagX,tick=0;
+function build(l){
+ TH=LV[l];ground=[];let x=0;const target=2400+l*300,gap=70+l*12;
+ while(true){const len=550+Math.floor(Math.random()*250);ground.push([x,x+len]);x+=len;if(x>target)break;x+=gap}
+ LW=x;flagX=x-110;
+ solids=ground.map(([a,b])=>({x:a,y:380,w:b-a,h:70,t:'g'}));
+ if(l>0)ground.forEach(([a,b],i)=>{if(i>0&&i<ground.length-1)solids.push({x:b-130,y:332,w:48,h:48,t:'p'})});
+ const qs=TH.q.slice().sort(()=>Math.random()-.5),slot={};
+ blocks=qs.map((q,i)=>{const si=i%ground.length,sl=slot[si]=(slot[si]||0);slot[si]++;
+  return{x:ground[si][0]+120+sl*170,y:270,w:32,h:32,t:'q',q,used:false}});
+ solids.push(...blocks);
+ enemies=[];const n=3+l*2;
+ for(let i=0;i<n;i++){const si=(i+1)%ground.length,[a,b]=ground[si];if(si===ground.length-1&&a+250>flagX-100)continue;
+  enemies.push({x:a+200+Math.random()*(b-a-450),y:348,w:28,h:32,d:-1,alive:true,v:1+l*.25})}
+ p={x:50,y:300,w:24,h:32,vx:0,vy:0,on:false,f:1};cp=0;
+ $('ll').textContent=l+1;upd();
+}
+function upd(){$('lv').textContent=lives;$('sc').textContent=score;$('co').textContent=coins}
+const hit=(x,y,w,h)=>solids.find(s=>x<s.x+s.w&&x+w>s.x&&y<s.y+s.h&&y+h>s.y);
+function respawn(){p.x=cp+30;p.y=300;p.vx=p.vy=0}
+function hurt(){lives--;upd();if(lives<=0)gameOver();else respawn()}
+function show(h){$('box').innerHTML=h;$('ov').style.display='flex'}
+function hide(){$('ov').style.display='none'}
+function intro(){
+ paused=true;
+ show(`<h2>Level ${lvl+1}: ${TH.n}</h2><p><b>Thema:</b> ${TH.t}</p><p>${'⭐'.repeat(lvl+1)}${'☆'.repeat(4-lvl)} Schwierigkeit</p><button class="go" id="st">Los geht’s!</button>`);
+ $('st').onclick=()=>{hide();paused=false};
+}
+function gameOver(){
+ paused=true;window._pick=null;
+ show(`<h2>Game Over</h2><p>Du hast Level ${lvl+1} erreicht und ${score} Punkte gesammelt.</p><button class="go" id="ag">Nochmal von vorn</button>`);
+ $('ag').onclick=newGame;
+}
+function levelDone(){
+ paused=true;score+=lives*200;if(lives<5)lives++;upd();
+ if(lvl===LV.length-1){
+  show(`<h2>🏆 Alle Level geschafft!</h2><p>Endpunktzahl: <b>${score}</b><br>Richtige Antworten: ${coins}/30</p><button class="go" id="ag">Nochmal spielen</button>`);
+  $('ag').onclick=newGame;
+ }else{
+  show(`<h2>🎉 Level ${lvl+1} geschafft!</h2><p>Alle Blöcke geöffnet! Punkte: ${score} · +1 Leben als Belohnung</p><button class="go" id="nx">Weiter zu Level ${lvl+2}</button>`);
+  $('nx').onclick=()=>{lvl++;build(lvl);intro()};
+ }
+}
+function newGame(){lvl=0;lives=3;score=0;coins=0;build(0);intro()}
+function ask(b){
+ paused=true;b.used=true;const [s,o,a,e]=b.q;
+ const idx=o.map((_,i)=>i).sort(()=>Math.random()-.5);
+ show(`<h2>Rechtschreib-Block!</h2><div id="sent">${s.replace('___','<b>___</b>')}</div><div class="opts">${idx.map((i,n)=>`<button data-i="${i}">${n+1}) ${o[i]}</button>`).join('')}</div><div id="fb"></div>`);
+ let done=false;
+ const pick=i=>{
+  if(done)return;done=true;
+  if(i===a){score+=100+lvl*25;coins++;$('fb').innerHTML='✅ Richtig! +'+(100+lvl*25)+'<br><small>'+e+'</small>'}
+  else{lives--;$('fb').innerHTML='❌ Leider falsch. Richtig: <b>'+o[a]+'</b><br><small>'+e+'</small>'}
+  upd();
+  setTimeout(()=>{hide();if(lives<=0)gameOver();else paused=false},2000);
+ };
+ document.querySelectorAll('.opts button').forEach(btn=>btn.onclick=()=>pick(+btn.dataset.i));
+ window._pick=n=>{if(idx[n]!==undefined)pick(idx[n])};
+}
+function step(){
+ tick++;if(paused)return;
+ const Lk=keys.ArrowLeft||keys.a,Rk=keys.ArrowRight||keys.d;
+ p.vx=((Rk?1:0)-(Lk?1:0))*4;if(p.vx)p.f=Math.sign(p.vx);
+ p.x+=p.vx;let s=hit(p.x,p.y,p.w,p.h);
+ if(s)p.x=p.vx>0?s.x-p.w:s.x+s.w;
+ if(p.x<0)p.x=0;
+ if((keys[' ']||keys.ArrowUp||keys.w)&&p.on)p.vy=-12.5;
+ p.vy+=.6;p.y+=p.vy;p.on=false;s=hit(p.x,p.y,p.w,p.h);
+ if(s){
+  if(p.vy>0){p.y=s.y-p.h;p.on=true;p.vy=0}
+  else{p.y=s.y+s.h;p.vy=0;if(s.t==='q'&&!s.used)ask(s)}
+ }
+ if(p.y>H+40){hurt();return}
+ ground.forEach(([a])=>{if(p.x>a+10&&a>cp)cp=a});
+ for(const e of enemies){
+  if(!e.alive)continue;
+  const nx=e.x+e.d*e.v,wall=hit(nx,e.y,e.w,e.h-2),gx=e.d>0?nx+e.w+2:nx-2,floor=hit(gx,e.y+e.h+2,1,1);
+  if(wall||!floor)e.d*=-1;else e.x=nx;
+  if(p.x<e.x+e.w&&p.x+p.w>e.x&&p.y<e.y+e.h&&p.y+p.h>e.y){
+   if(p.vy>0&&p.y+p.h-e.y<18){e.alive=false;p.vy=-8;score+=50;upd()}
+   else{hurt();break}
+  }
+ }
+ if(p.x>flagX&&blocks.every(b=>b.used))levelDone();
+}
+function draw(){
+ const cx=Math.max(0,Math.min(LW-W,p.x-300));
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,TH.sk[0]);gr.addColorStop(1,TH.sk[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(255,255,255,.85)';for(let x=100;x<LW*2;x+=380){const X=x-cx*.5;if(X<-100||X>W+100)continue;g.beginPath();g.arc(X,80,22,0,7);g.arc(X+26,70,28,0,7);g.arc(X+54,82,20,0,7);g.fill()}
+ g.save();g.translate(-cx,0);
+ for(const s of solids){
+  if(s.x+s.w<cx||s.x>cx+W)continue;
+  if(s.t==='g'){g.fillStyle=TH.dr;g.fillRect(s.x,s.y,s.w,s.h);g.fillStyle=TH.gr;g.fillRect(s.x,s.y,s.w,10)}
+  else if(s.t==='p'){g.fillStyle='#2e9e4a';g.fillRect(s.x,s.y,s.w,s.h);g.fillStyle='#1f7a36';g.fillRect(s.x-4,s.y,s.w+8,14)}
+  else{g.fillStyle=s.used?'#8a7a5a':'#f4b400';g.fillRect(s.x,s.y,s.w,s.h);g.strokeStyle='#7a5200';g.lineWidth=2;g.strokeRect(s.x+1,s.y+1,s.w-2,s.h-2);
+   if(!s.used){g.fillStyle='#fff';g.font='bold 22px sans-serif';g.textAlign='center';g.fillText('?',s.x+16,s.y+25)}}
+ }
+ for(const e of enemies){if(!e.alive)continue;g.fillStyle='#8b4a1f';g.beginPath();g.ellipse(e.x+14,e.y+14,14,14,0,Math.PI,0);g.fill();g.fillRect(e.x,e.y+14,28,8);
+  g.fillStyle='#f3d9b1';g.fillRect(e.x+4,e.y+22,20,10);g.fillStyle='#000';g.fillRect(e.x+7,e.y+8,4,6);g.fillRect(e.x+17,e.y+8,4,6)}
+ g.fillStyle='#ddd';g.fillRect(flagX+10,150,6,230);g.fillStyle='#d62828';g.beginPath();g.moveTo(flagX+16,155);g.lineTo(flagX+60,172);g.lineTo(flagX+16,190);g.fill();
+ const px=p.x,py=p.y;
+ g.fillStyle='#1d4ed8';g.fillRect(px+2,py+16,20,16);
+ g.fillStyle='#f2c9a0';g.fillRect(px+4,py+6,16,12);
+ g.fillStyle='#d62828';g.fillRect(px+2,py,20,7);g.fillRect(p.f>0?px+14:px-2,py+5,12,3);
+ g.fillStyle='#000';g.fillRect(p.f>0?px+14:px+7,py+9,3,4);
+ g.fillStyle='#5a3310';g.fillRect(px+1,py+30,9,3);g.fillRect(px+14,py+30,9,3);
+ g.restore();
+}
+function loop(){
+ step();draw();
+ const left=blocks.filter(b=>!b.used).length;
+ g.textAlign='left';g.font='bold 16px system-ui,sans-serif';
+ const msg=left?`❓ Noch ${left} ${left>1?'Blöcke':'Block'} offen`+(p.x>flagX?' – erst alle öffnen!':''):'✅ Alle Blöcke offen – ab zur Flagge!';
+ g.fillStyle='rgba(0,0,0,.55)';g.fillRect(10,10,g.measureText(msg).width+20,28);
+ g.fillStyle=left&&p.x>flagX?'#ff8a8a':'#fff';g.fillText(msg,20,30);
+ requestAnimationFrame(loop)}
+addEventListener('keydown',e=>{
+ const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;
+ if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();
+ if(paused&&window._pick&&'123'.includes(k))window._pick(+k-1);
+});
+addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
+[['bl','ArrowLeft'],['br','ArrowRight'],['bj',' ']].forEach(([id,k])=>{
+ const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>keys[k]=false));
+});
+newGame();loop();
+</script>
+</body>
+</html>
