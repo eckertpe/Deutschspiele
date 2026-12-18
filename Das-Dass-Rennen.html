@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Das-Dass-Rennen</title>
+<meta name="claude:search" content="Ein Autorennspiel von oben gesehen. Man weicht Autos aus oder rammt sie, und bei jedem Zusammenstoß muss eine das-oder-dass-Rechtschreibaufgabe gelöst werden. Mit Leben, steigendem Tempo und Punkten.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f1ea;--fg:#222;--card:#fff;--btn:#e8e2d2;--acc:#d62828}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1d1c1a;--fg:#eee;--card:#2b2a27;--btn:#3a3935;--acc:#ff5d5d}}
+:root[data-theme="dark"]{--bg:#1d1c1a;--fg:#eee;--card:#2b2a27;--btn:#3a3935;--acc:#ff5d5d}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#wrap{position:relative;width:min(92vw,400px,calc((100vh - 340px)*.6667))}
+canvas{width:100%;display:block;border-radius:10px}
+#hud{font-weight:700;display:flex;gap:14px;font-size:15px;flex-wrap:wrap;justify-content:center}
+#ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);border-radius:10px;padding:10px}
+#box{background:var(--card);color:var(--fg);border-radius:14px;padding:16px 18px;width:100%;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+#box h2{margin:0 0 8px;font-size:18px}
+#sent{font-size:19px;margin:10px 0 14px;line-height:1.4}
+.opts{display:flex;gap:10px;justify-content:center}
+.opts button,#box .go{font-size:18px;font-weight:700;padding:10px 22px;border:0;border-radius:10px;background:var(--btn);color:var(--fg);cursor:pointer}
+.opts button:hover,#box .go:hover{background:var(--acc);color:#fff}
+#fb{margin-top:10px;min-height:22px;font-weight:600;font-size:14px}
+#touch{display:none;gap:10px;width:min(92vw,400px);justify-content:space-between}
+#touch div{flex:1;text-align:center;font-size:28px;padding:14px 0;border-radius:12px;background:var(--btn);touch-action:none}
+@media (pointer:coarse){#touch{display:flex}}
+small{opacity:.7;text-align:center}
+#wheel{width:150px;height:150px;touch-action:none;cursor:grab;flex:none}#wheel svg{display:block;stroke:var(--fg)}#wheel:active{cursor:grabbing}
+</style>
+</head>
+<body>
+<div id="hud"><span>❤️ <b id="lv">3</b></span><span>🏁 <b id="sc">0</b> m</span><span>✅ <b id="ok">0</b></span><span>❌ <b id="bad">0</b></span><span>⚡ Stufe <b id="st">1</b></span></div>
+<div id="wrap"><canvas id="c" width="400" height="600"></canvas><div id="ov"><div id="box"></div></div></div>
+<div id="wheel"><svg viewBox="0 0 150 150" width="150" height="150"><g id="wg"><circle cx="75" cy="75" r="66" fill="none" stroke-width="14"/><path d="M75 75 L12 90 M75 75 L138 90 M75 75 L75 138" fill="none" stroke-width="10" stroke-linecap="round"/><rect x="71" y="7" width="8" height="20" fill="#d62828" stroke="none"/><circle cx="75" cy="75" r="15" fill="#d62828" stroke="none"/></g></svg></div>
+<small>🖐️ Halte das Lenkrad mit einem Finger fest und drehe es. Lässt du los, fährst du geradeaus! · Bei jedem Rammen kommt eine Aufgabe: das oder dass? (Tasten 1 und 2)</small>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=400,H=600,$=id=>document.getElementById(id);
+// [Satz, richtig(0=das,1=dass), Typ: k=Konjunktion, a=Artikel/Demonstrativ, r=Relativpronomen]
+const QS=[
+["Ich weiß, ___ du recht hast.",1,'k'],["___ Auto ist sehr schnell.",0,'a'],["Er sagt, ___ er müde ist.",1,'k'],
+["Das Buch, ___ ich las, war spannend.",0,'r'],["Es ist schön, ___ die Sonne scheint.",1,'k'],["___ Mädchen spielt Fußball.",0,'a'],
+["Ich hoffe, ___ es morgen nicht regnet.",1,'k'],["Alles, ___ ich habe, gehört dir.",0,'r'],["Sie glaubt, ___ er lügt.",1,'k'],
+["___ ist mein Fahrrad.",0,'a'],["Ich finde, ___ der Film toll war.",1,'k'],["Das Lied, ___ ich singe, kennt jeder.",0,'r'],
+["Es ist wichtig, ___ du pünktlich bist.",1,'k'],["Wir freuen uns, ___ ihr da seid.",1,'k'],["Nimm ___ Messer weg!",0,'a'],
+["Er behauptet, ___ er es nicht war.",1,'k'],["Das Beste, ___ man tun kann, ist lachen.",0,'r'],["Ich habe gehört, ___ sie umzieht.",1,'k'],
+["Hast du ___ gesehen?",0,'a'],["Sie war so müde, ___ sie sofort einschlief.",1,'k'],["Etwas, ___ ich nie vergesse, ist dieser Tag.",0,'r'],
+["___ Wetter ist heute schlecht.",0,'a'],["Es kann sein, ___ er kommt.",1,'k'],["Das Kind, ___ dort steht, ist mein Bruder.",0,'r']];
+const EX={k:"Nebensatz-Einleiter (Konjunktion): „dass“ lässt sich nicht durch „dieses“ oder „welches“ ersetzen.",
+a:"Artikel oder Demonstrativpronomen: Du kannst „dieses“ einsetzen, also „das“.",
+r:"Relativpronomen: Du kannst „welches“ einsetzen, also „das“."};
+let deck,cars,p,keys={},paused,lives,score,ok,bad,asked,off,dist=0,tick,spawnT,inv,over,best=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const level=()=>1+Math.floor(asked/3),spd=()=>Math.min(12,5.5+level()*.8);
+const amp=()=>Math.min(60,15+level()*9),rw=()=>Math.max(220,300-level()*8);
+const centerAt=y=>200+amp()*Math.sin(dist*.006+(H-y)*.006)+amp()*.4*Math.sin(dist*.011+(H-y)*.011);
+function upd(){$('lv').textContent=lives;$('sc').textContent=Math.floor(score);$('ok').textContent=ok;$('bad').textContent=bad;$('st').textContent=level()}
+function show(h){$('box').innerHTML=h;$('ov').style.display='flex'}
+function hide(){$('ov').style.display='none'}
+function newGame(){deck=[];cars=[];p={x:200,y:500,w:36,h:64};lives=3;score=0;ok=0;bad=0;asked=0;off=0;dist=0;tick=0;spawnT=40;inv=0;over=false;upd();paused=true;
+ show(`<h2>🏎️ Das-Dass-Rennen</h2><p>Folge den Kurven und weiche den Affen auf Dreirädern aus oder rammle sie. Auch ein Aufprall am Straßenrand löst eine Aufgabe aus. Bei jedem Zusammenstoß musst du entscheiden: <b>das</b> oder <b>dass</b>? Falsche Antwort = ein Leben weniger und 3 Sekunden Zeitstrafe. Je mehr Aufgaben, desto schneller wird es.</p><button class="go" id="go">Motor an!</button>`);
+ $('go').onclick=()=>{hide();paused=false};window._pick=null}
+function gameOver(){paused=true;over=true;window._pick=null;best=Math.max(best,Math.floor(score));
+ show(`<h2>Game Over</h2><p>Strecke: <b>${Math.floor(score)} m</b> (Rekord ${best} m)<br>Richtig: ${ok} · Falsch: ${bad}</p><button class="go" id="ag">Nochmal fahren</button>`);$('ag').onclick=newGame}
+function crash(c){
+ paused=true;if(c)cars.splice(cars.indexOf(c),1);asked++;
+ if(!deck.length)deck=QS.slice().sort(()=>Math.random()-.5);
+ const [s,a,t]=deck.pop(),cap=s.startsWith('___'),o=cap?['Das','Dass']:['das','dass'];
+ show(`<h2>💥 Rumms! Aufgabe:</h2><div id="sent">${s.replace('___','<b>___</b>')}</div><div class="opts"><button id="o0">1) ${o[0]}</button><button id="o1">2) ${o[1]}</button></div><div id="fb"></div>`);
+ let done=false;
+ const pick=i=>{if(done)return;done=true;
+  if(i===a){ok++;score+=100;$('fb').innerHTML='✅ Richtig! +100 m<br><small>'+EX[t]+'</small>'}
+  else{bad++;lives--;$('fb').innerHTML='❌ Falsch! Richtig: <b>'+o[a]+'</b><br><small>'+EX[t]+'</small><br>⏱️ Zeitstrafe: <b id="pn">3</b> s';let n=3;const iv=setInterval(()=>{n--;const e=$('pn');if(e)e.textContent=Math.max(n,0);if(n<=0)clearInterval(iv)},1000)}
+  upd();setTimeout(()=>{hide();window._pick=null;if(lives<=0)gameOver();else{paused=false;inv=90;p.x=centerAt(p.y)}},i===a?2200:3000)};
+ $('o0').onclick=()=>pick(0);$('o1').onclick=()=>pick(1);window._pick=pick;
+}
+function step(){
+ if(paused)return;tick++;const s=spd();
+ const L=keys.ArrowLeft||keys.a,R=keys.ArrowRight||keys.d;
+ p.x+=steer*(5+s*.3);p.x=Math.max(20,Math.min(380,p.x));
+ off=(off+s)%60;dist+=s;score+=s/12;
+ if(--spawnT<=0){const lim=rw()/2-38,o=rnd(-lim,lim),mk=o=>({o,x:200,y:-80,w:36,h:64,v:s*rnd(.25,.6),c:`hsl(${Math.floor(rnd(0,360))},70%,50%)`});cars.push(mk(o));if(level()>=2&&Math.random()<.28)cars.push(mk(Math.max(-lim,Math.min(lim,o>0?o-78:o+78))));spawnT=(Math.max(14,50-level()*5)+rnd(0,22))/.7}
+ for(const c of cars){c.y+=s-c.v;c.x=centerAt(c.y)+c.o}
+ cars=cars.filter(c=>c.y<H+90);
+ const cc=centerAt(p.y),hw=rw()/2-20;if(inv>0){inv--;p.x=Math.max(cc-hw,Math.min(cc+hw,p.x))}
+ else for(const c of cars)if(Math.abs(c.x-p.x)<(c.w+p.w)/2-5&&Math.abs(c.y-p.y)<(c.h+p.h)/2-8){crash(c);break}
+ if(inv<=0&&!paused&&Math.abs(p.x-cc)>hw)crash(null);
+ if(tick%10===0)upd();
+}
+function car(x,y,col,me){
+ const fur=me?'#b5651d':'#7b4a22';
+ g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x,y+4,23,35,0,0,7);g.fill();
+ g.fillStyle='#222';g.fillRect(x-21,y+10,7,24);g.fillRect(x+14,y+10,7,24);g.fillRect(x-4,y-36,8,18);
+ g.strokeStyle=col;g.lineWidth=5;g.beginPath();g.moveTo(x-17,y+22);g.lineTo(x+17,y+22);g.moveTo(x,y+22);g.lineTo(x,y-24);g.stroke();
+ g.lineWidth=4;g.beginPath();g.moveTo(x-15,y-18);g.lineTo(x+15,y-18);g.stroke();
+ g.strokeStyle=fur;g.lineWidth=3;g.beginPath();g.moveTo(x+8,y+16);g.quadraticCurveTo(x+24,y+22,x+17,y+36);g.stroke();
+ g.fillStyle=fur;g.beginPath();g.ellipse(x,y+6,13,14,0,0,7);g.fill();
+ g.lineWidth=5;g.beginPath();g.moveTo(x-10,y);g.lineTo(x-15,y-17);g.moveTo(x+10,y);g.lineTo(x+15,y-17);g.stroke();
+ g.beginPath();g.arc(x,y-6,9,0,7);g.fill();g.beginPath();g.arc(x-10,y-6,4,0,7);g.arc(x+10,y-6,4,0,7);g.fill();
+ g.fillStyle='#f0cfa0';g.beginPath();g.ellipse(x,y-4,6,5,0,0,7);g.fill();
+ g.fillStyle='#000';g.fillRect(x-4,y-6,2,3);g.fillRect(x+2,y-6,2,3);
+ if(me){g.fillStyle='#d62828';g.beginPath();g.arc(x,y-8,9,Math.PI,0);g.fill()}
+}
+function carOld(x,y,col,me){
+ g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x-17,y-30,36,66);
+ g.fillStyle='#111';g.fillRect(x-21,y-22,6,16);g.fillRect(x+15,y-22,6,16);g.fillRect(x-21,y+10,6,16);g.fillRect(x+15,y+10,6,16);
+ g.fillStyle=col;g.beginPath();g.roundRect(x-18,y-32,36,64,8);g.fill();
+ g.fillStyle='#bfe3ff';g.fillRect(x-12,y-14,24,14);g.fillRect(x-12,y+12,24,8);
+ if(me){g.fillStyle='#fff';g.fillRect(x-3,y-32,6,64)}
+}
+function draw(){
+ g.fillStyle='#3a9a45';g.fillRect(0,0,W,H);
+ const w=rw();for(let y=0;y<H;y+=4){const c=centerAt(y+2);g.fillStyle='#fff';g.fillRect(c-w/2-4,y,6,4);g.fillRect(c+w/2-2,y,6,4);g.fillStyle='#444';g.fillRect(c-w/2+2,y,w-4,4);if((((y-off)%60)+60)%60<30){g.fillStyle='#ddd';g.fillRect(c-2,y,4,4);g.fillRect(c-w/4-2,y,4,4);g.fillRect(c+w/4-2,y,4,4)}}
+ 
+ 
+ for(const c of cars)car(c.x,c.y,c.c,false);
+ if(!(inv>0&&Math.floor(inv/6)%2))car(p.x,p.y,'#d62828',true);
+}
+function loop(){if(!held)wAng*=.8;steer=wAng/110;wg.setAttribute('transform','rotate('+wAng.toFixed(1)+' 75 75)');step();draw();requestAnimationFrame(loop)}
+addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+ if(window._pick&&(k==='1'||k==='2'))window._pick(+k-1)});
+addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
+[].forEach(([id,k])=>{const el=$(id);
+ el.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>keys[k]=false))});
+let steer=0,wAng=0,held=false,gA=0,gW=0;
+const wh=$('wheel'),wg=$('wg');
+const ang=e=>{const r=wh.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+wh.addEventListener('pointerdown',e=>{if(held)return;e.preventDefault();wh.setPointerCapture(e.pointerId);held=true;gA=ang(e);gW=wAng});
+wh.addEventListener('pointermove',e=>{if(!held)return;let d=ang(e)-gA;if(d>180)d-=360;if(d<-180)d+=360;wAng=Math.max(-110,Math.min(110,gW+d))});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>wh.addEventListener(ev,()=>{held=false}));
+newGame();loop();
+</script>
+</body>
+</html>
