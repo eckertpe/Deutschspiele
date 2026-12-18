@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Brief an den Weihnachtsmann – Mitmach-Anleitung</title>
+<meta name="claude:search" content="Interaktive Anleitung für Schülerinnen und Schüler der 5. Klasse: So schreibt man einen persönlichen Brief an den Weihnachtsmann. Mit Zieh- und Tippspielen (Reihenfolge, Lückentext, Wünsche sortieren), Abhaklisten und Fortschrittsbalken. Weihnachtlich in Rot, Grün und Gold, wie ein digitales Arbeitsblatt.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fbf6ec;--card:#fff;--ink:#2b2b2b;--mute:#6b6b6b;--red:#b3202a;--green:#1f5b3a;--gold:#d9a441;--sg:#e6f1e9;--sr:#fbe8e8;--sy:#fff6e0;--line:#e3d6b8;--ok:#2e8b57;--bad:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1315;--card:#261c1f;--ink:#f3ece7;--mute:#b5a9a4;--red:#ef6a70;--green:#7fd1a0;--gold:#e6b655;--sg:#1f3328;--sr:#3a2024;--sy:#38301d;--line:#4a3c33}}
+:root[data-theme="dark"]{--bg:#1a1315;--card:#261c1f;--ink:#f3ece7;--mute:#b5a9a4;--red:#ef6a70;--green:#7fd1a0;--gold:#e6b655;--sg:#1f3328;--sr:#3a2024;--sy:#38301d;--line:#4a3c33}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#b3202a;color:#fff;text-align:center;padding:22px 16px 18px;border-bottom:5px solid var(--gold)}
+header small{letter-spacing:.12em;font-weight:700;opacity:.9}
+header h1{margin:4px 0;font-size:clamp(26px,7vw,40px);line-height:1.15}
+header p{margin:0;color:#ffe9b0;font-style:italic}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 16px;border-bottom:1px solid var(--line)}
+.bar div{max-width:760px;margin:auto}
+.track{height:14px;background:var(--sg);border-radius:9px;overflow:hidden;margin-top:3px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--ok));transition:width .4s}
+main{max-width:760px;margin:auto;padding:14px 14px 40px}
+section,.card{background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:16px;margin:16px 0}
+h2{margin:0 0 6px;color:var(--red);font-size:22px}
+.step{border-color:var(--line)}
+.step h3{margin:-16px -16px 10px;padding:10px 14px;background:var(--sg);color:var(--green);border-radius:16px 16px 0 0;font-size:19px;display:flex;gap:10px;align-items:center}
+.n{background:var(--red);color:#fff;border-radius:50%;min-width:30px;height:30px;display:inline-grid;place-items:center;font-size:16px}
+.ex{background:var(--sg);border-radius:10px;padding:8px 12px;color:var(--green);font-style:italic;margin:8px 0}
+.tip{background:var(--sy);border-left:5px solid var(--gold);border-radius:8px;padding:8px 12px;margin:10px 0}
+.done{display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:600;color:var(--green);cursor:pointer}
+input[type=checkbox]{width:26px;height:26px;accent-color:var(--ok);flex:none;cursor:pointer}
+.bank{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;background:var(--sy);border:2px dashed var(--gold);border-radius:12px;margin:10px 0}
+.chip{font:inherit;font-weight:600;background:var(--card);color:var(--ink);border:2px solid var(--red);border-radius:999px;padding:6px 14px;cursor:grab;touch-action:manipulation}
+.chip.sel{background:var(--gold);color:#222;transform:scale(1.06)}
+.chip.ok{border-color:var(--ok);background:var(--sg);color:var(--green);cursor:default}
+.chip.bad,.slot.bad,.zone.bad{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.slots{display:grid;gap:6px;margin:8px 0}
+.row{display:flex;align-items:center;gap:8px}
+.slot{display:inline-flex;min-width:130px;min-height:42px;align-items:center;justify-content:center;border:2px dashed var(--mute);border-radius:12px;padding:2px 6px;color:var(--mute);vertical-align:middle;margin:2px 3px;flex:1}
+.slot.in{flex:none}
+.slot.full{border:2px solid var(--ok);border-style:solid}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.zone{min-height:120px;border:2px dashed var(--mute);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.zone b{width:100%;color:var(--red)}
+.zone.y b{color:var(--green)}
+.sc{font-weight:700;color:var(--green)}
+.btn{font:inherit;border:2px solid var(--green);background:transparent;color:var(--green);border-radius:999px;padding:4px 14px;cursor:pointer;margin-left:8px}
+.msg{display:none;background:var(--sg);color:var(--green);border-radius:10px;padding:8px 12px;font-weight:700}
+.msg.on{display:block}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.chk input{margin-top:1px}
+.words{background:var(--sy);border-radius:12px;padding:10px 14px;font-size:15.5px}
+.words p{margin:4px 0}
+#fin{text-align:center;font-size:20px;display:none;background:var(--sy);border-color:var(--red)}
+#fin.on{display:block}
+@media (max-width:520px){.zones{grid-template-columns:1fr}.slot{min-width:110px}}
+</style>
+</head>
+<body>
+<header><small>MITMACH-ANLEITUNG · KLASSE 5</small><h1>✦ Brief an den Weihnachtsmann ✦</h1><p>So schreibst du einen persönlichen Brief – Schritt für Schritt</p></header>
+<div class="bar"><div><b id="pt">Dein Fortschritt: 0 %</b><div class="track"><div class="fill" id="pf"></div></div></div></div>
+<main>
+<section>
+<h2>🎅 Deine Aufgabe</h2>
+<p>Schreibe einen <b>persönlichen Brief an den Weihnachtsmann</b>. Erzähle ihm, was du dir wünschst. Du darfst dir <b>nicht nur Dinge wünschen, die man kaufen kann</b>, sondern auch Dinge, die man nicht anfassen kann – zum Beispiel Zeit mit deiner Familie, Gesundheit oder Frieden. Außerdem stellst du dem Weihnachtsmann <b>Fragen</b>.</p>
+<p>Schreibe in <b>ganzen Sätzen</b> und in deiner schönsten Schrift: etwa eine halbe bis eine ganze Seite.</p>
+</section>
+
+<section class="puz" id="p1">
+<h2>🧩 Spiel 1: Der Brief-Baukasten</h2>
+<p>Wie ist ein Brief aufgebaut? <b>Ziehe</b> die Teile an die richtige Stelle (oder tippe erst auf ein Teil, dann auf den Platz).</p>
+<div class="bank"></div>
+<div class="slots">
+<div class="row"><b class="n">1</b><span class="slot" data-k="a"></span></div>
+<div class="row"><b class="n">2</b><span class="slot" data-k="b"></span></div>
+<div class="row"><b class="n">3</b><span class="slot" data-k="c"></span></div>
+<div class="row"><b class="n">4</b><span class="slot" data-k="d"></span></div>
+<div class="row"><b class="n">5</b><span class="slot" data-k="e"></span></div>
+<div class="row"><b class="n">6</b><span class="slot" data-k="f"></span></div>
+<div class="row"><b class="n">7</b><span class="slot" data-k="g"></span></div>
+<div class="row"><b class="n">8</b><span class="slot" data-k="h"></span></div>
+</div>
+<span class="sc"></span><button class="btn rs">Nochmal</button>
+<div class="msg">Super! Du kennst den Aufbau eines Briefes. 🎉</div>
+<template class="chips">
+<button class="chip" data-k="a">Ort und Datum</button><button class="chip" data-k="b">Anrede</button><button class="chip" data-k="c">Einleitung</button><button class="chip" data-k="d">Hauptteil: Wünsche</button><button class="chip" data-k="e">Fragen an den Weihnachtsmann</button><button class="chip" data-k="f">Schluss</button><button class="chip" data-k="g">Grußformel</button><button class="chip" data-k="h">Unterschrift</button>
+</template>
+</section>
+
+<div id="steps"></div>
+
+<section class="puz" id="p3">
+<h2>✏️ Spiel 3: Lückentext – Briefregeln</h2>
+<p>Welches Wort passt in welche Lücke? Ziehe oder tippe.</p>
+<div class="bank"></div>
+<p>1. Nach der Anrede steht ein <span class="slot in" data-k="k"></span>.</p>
+<p>2. Am Ende einer Frage steht ein <span class="slot in" data-k="f"></span>.</p>
+<p>3. In der <span class="slot in" data-k="e"></span> stellst du dich vor.</p>
+<p>4. Im Hauptteil schreibst du deine <span class="slot in" data-k="w"></span> auf.</p>
+<p>5. Am Ende des Briefes schreibst du eine <span class="slot in" data-k="g"></span>.</p>
+<p>6. Darunter schreibst du deinen <span class="slot in" data-k="v"></span>.</p>
+<span class="sc"></span><button class="btn rs">Nochmal</button>
+<div class="msg">Prima! Alle Regeln sitzen. ⭐</div>
+<template class="chips">
+<button class="chip" data-k="k">Komma</button><button class="chip" data-k="f">Fragezeichen</button><button class="chip" data-k="e">Einleitung</button><button class="chip" data-k="w">Wünsche</button><button class="chip" data-k="g">Grußformel</button><button class="chip" data-k="v">Vornamen</button>
+</template>
+</section>
+
+<section class="step" id="last">
+<h3><span class="n">8</span>Überprüfe deinen Brief</h3>
+<p>Lies deinen Brief leise durch und hake ab:</p>
+<div id="cl"></div>
+<div class="words"><b>Wortspeicher</b>
+<p><b>Wünsche:</b> Ich wünsche mir … · Besonders schön fände ich … · Mein größter Wunsch ist … · Für alle Menschen wünsche ich mir …</p>
+<p><b>Nicht kaufen:</b> Gesundheit · Frieden · Zeit · Geborgenheit · Freundschaft · Mut · Geduld · Zusammenhalt</p>
+<p><b>Schluss:</b> Vielen Dank, dass … · Ich freue mich auf deine Antwort. · Pass gut auf dich auf!</p></div>
+</section>
+
+<section id="fin"><b>🎄 Geschafft! Du bist bereit.</b><br>Hol dein Briefpapier und schreibe deinen Brief an den Weihnachtsmann. Viel Freude dabei!</section>
+</main>
+
+<script>
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let held=null;
+const puzzles=[];
+function initPuzzle(root){
+  const bank=root.querySelector('.bank'),tpl=root.querySelector('template.chips');
+  const targets=[...root.querySelectorAll('.slot,.zone')];
+  const sc=root.querySelector('.sc'),msg=root.querySelector('.msg');
+  const P={root,done:false};
+  function total(){return root.querySelectorAll('.chip').length}
+  function fill(){
+    bank.innerHTML='';
+    const chips=shuf([...tpl.content.querySelectorAll('.chip')].map(c=>c.cloneNode(true)));
+    chips.forEach(c=>{c.draggable=true;
+      c.addEventListener('click',()=>{if(c.classList.contains('ok'))return;
+        const was=c.classList.contains('sel');root.querySelectorAll('.chip.sel').forEach(x=>x.classList.remove('sel'));
+        held=was?null:c;if(!was)c.classList.add('sel')});
+      c.addEventListener('dragstart',e=>{held=c;try{e.dataTransfer.setData('text/plain','x')}catch(_){}});
+      bank.appendChild(c)});
+    targets.forEach(t=>{t.classList.remove('full','bad');if(t.classList.contains('slot'))t.textContent='';else t.querySelectorAll('.chip').forEach(x=>x.remove())});
+    P.done=false;msg.classList.remove('on');upd();
+  }
+  function upd(){const n=root.querySelectorAll('.chip.ok').length,t=total();sc.textContent=n+' von '+t+' richtig';
+    if(n===t&&t>0){P.done=true;msg.classList.add('on')}else{P.done=false}
+    progress()}
+  function place(t){
+    if(!held||held.classList.contains('ok'))return;
+    const c=held,right=t.dataset.k!==undefined?c.dataset.k===t.dataset.k:c.dataset.z===t.dataset.z;
+    if(t.classList.contains('slot')&&t.querySelector('.chip'))return;
+    if(right){c.classList.remove('sel');c.classList.add('ok');c.draggable=false;t.appendChild(c);t.classList.add('full');held=null;upd()}
+    else{c.classList.add('bad');t.classList.add('bad');setTimeout(()=>{c.classList.remove('bad');t.classList.remove('bad')},450);c.classList.remove('sel');held=null}
+  }
+  targets.forEach(t=>{t.addEventListener('click',()=>place(t));t.addEventListener('dragover',e=>e.preventDefault());t.addEventListener('drop',e=>{e.preventDefault();place(t)})});
+  root.querySelector('.rs').addEventListener('click',fill);
+  P.fill=fill;fill();puzzles.push(P);
+}
+const steps=[
+ [1,'Ort und Datum','<p>Schreibe oben rechts, wo du wohnst und welches Datum heute ist.</p><div class="ex">Beispiel: Gauting, den 18. Dezember 2026</div>'],
+ [2,'Anrede','<p>Begrüße den Weihnachtsmann freundlich. Nach der Anrede steht ein <b>Komma</b>. Das nächste Wort schreibst du klein (außer Nomen und Namen). Lass danach eine Zeile frei.</p><div class="ex">Lieber Weihnachtsmann, · Hallo lieber Weihnachtsmann, · Lieber Nikolaus,</div>'],
+ [3,'Einleitung','<p>Stelle dich vor und sage, warum du schreibst (2 bis 4 Sätze):</p><ul><li>Wie heißt du, wie alt bist du?</li><li>Wo wohnst du, mit wem lebst du?</li><li>Warum schreibst du heute?</li><li>Frage ihn, wie es ihm geht: <i>Wie geht es dir und deinen Rentieren?</i></li></ul>'],
+ [4,'Hauptteil – deine Wünsche','<p>Schreibe in <b>drei Abschnitten</b>:</p><ul><li><b>a)</b> Wünsche für dich, die man kaufen kann (1 bis 2, mit Begründung)</li><li><b>b)</b> Wünsche für dich, die man <b>nicht</b> kaufen kann (mindestens 2)</li><li><b>c)</b> Wünsche für andere Menschen oder die Welt (mindestens 1)</li></ul><div class="tip"><b>🧩 Spiel 2:</b> Was kann man kaufen und was nicht? Sortiere die Wünsche!</div><div class="puz" id="p2"><div class="bank"></div><div class="zones"><div class="zone" data-z="y"><b>🛍️ Kann man kaufen</b></div><div class="zone y" data-z="n"><b>💛 Kann man nicht kaufen</b></div></div><span class="sc"></span><button class="btn rs">Nochmal</button><div class="msg">Richtig sortiert! Denke an beide Arten von Wünschen. 🌟</div><template class="chips"><button class="chip" data-z="y">Fahrrad</button><button class="chip" data-z="n">Gesundheit</button><button class="chip" data-z="n">Frieden</button><button class="chip" data-z="y">Spielkonsole</button><button class="chip" data-z="n">Zeit mit der Familie</button><button class="chip" data-z="n">Mut</button><button class="chip" data-z="y">Buch</button><button class="chip" data-z="n">Freundschaft</button></template></div>'],
+ [5,'Fragen an den Weihnachtsmann','<p>Stelle mindestens <b>2 Fragen</b>. Am Ende jeder Frage steht ein <b>Fragezeichen</b>.</p><div class="ex">Wie kommst du in einer Nacht zu allen Kindern? · Wie heißen deine Rentiere? · Was wünschst du dir selbst zu Weihnachten?</div>'],
+ [6,'Schluss','<p>Schreibe 2 bis 3 Sätze:</p><ul><li>Bedanke dich, dass er sich Zeit genommen hat.</li><li>Sage, dass du dich über eine Antwort freust.</li><li>Wünsche ihm etwas Schönes, zum Beispiel ein frohes Fest.</li></ul>'],
+ [7,'Grußformel und Unterschrift','<p>Lass eine Zeile frei. Schreibe einen Gruß mit <b>Komma</b> und darunter deinen Vornamen.</p><div class="ex">Viele liebe Grüße, · Herzliche Grüße,</div>']
+];
+document.getElementById('steps').innerHTML=steps.map(s=>'<section class="step"><h3><span class="n">'+s[0]+'</span>'+s[1]+'</h3>'+s[2]+'<label class="done"><input type="checkbox" class="ck"> Schritt '+s[0]+' erledigt</label></section>').join('');
+const items=['Ort und Datum stehen oben rechts.','Die Anrede ist freundlich, danach steht ein Komma.','Die Einleitung stellt mich vor und fragt, wie es dem Weihnachtsmann geht.','Ich habe Wünsche zum Kaufen und Wünsche, die man nicht kaufen kann.','Ich habe mindestens einen Wunsch für andere aufgeschrieben.','Ich habe mindestens 2 Fragen gestellt (mit Fragezeichen).','Der Schluss enthält einen Dank und einen guten Wunsch.','Grußformel und mein Name stehen am Ende.','Ich habe Groß- und Kleinschreibung und Satzzeichen kontrolliert.','Alles ist gut lesbar.'];
+document.getElementById('cl').innerHTML=items.map(t=>'<label class="chk"><input type="checkbox" class="ck"><span>'+t+'</span></label>').join('');
+function progress(){
+  const cks=[...document.querySelectorAll('.ck')],c=cks.filter(x=>x.checked).length,d=puzzles.filter(p=>p.done).length;
+  const tot=cks.length+puzzles.length,pct=Math.round((c+d)/tot*100);
+  document.getElementById('pt').textContent='Dein Fortschritt: '+pct+' %';
+  document.getElementById('pf').style.width=pct+'%';
+  document.getElementById('fin').classList.toggle('on',pct===100);
+}
+document.querySelectorAll('.ck').forEach(x=>x.addEventListener('change',progress));
+document.querySelectorAll('.puz').forEach(initPuzzle);
+progress();
+</script>
+</body>
+</html>
